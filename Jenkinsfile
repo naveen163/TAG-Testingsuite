@@ -12,7 +12,7 @@ pipeline {
             steps {
                 bat """
                 "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python311\\python.exe" -m venv venv
-                venv\\Scripts\\pip install --upgrade pip
+                venv\\Scripts\\python -m pip install --upgrade pip
                 venv\\Scripts\\pip install -r requirements.txt
                 """
             }
@@ -33,23 +33,24 @@ pipeline {
                 """
             }
         }
+    }
 
-        stage('Archive & Publish reports') {
-            steps {
-                // Load test results into Jenkins (needed for graphs + Test Results Analyzer)
-                junit 'reports/junit/*.xml'
+    post {
+        // This block runs AFTER the stages, even if tests failed
+        always {
+            // JUnit for Jenkins graphs + Test Results Analyzer
+            junit 'reports/junit/*.xml'
 
-                // Publish Allure report (path must match --alluredir)
-                allure([
-                    includeProperties: false,
-                    jdk: '',
-                    results: [[path: 'allure-results']],
-                    reportBuildPolicy: 'ALWAYS'
-                ])
+            // Allure report (path must match --alluredir above)
+            allure([
+                includeProperties: false,
+                jdk: '',
+                results: [[path: 'allure-results']],
+                reportBuildPolicy: 'ALWAYS'
+            ])
 
-                // Keep all report files as artifacts (JUnit + Allure)
-                archiveArtifacts artifacts: 'reports/**/*.* , allure-results/**/*', fingerprint: true
-            }
+            // Optional: store raw files as artifacts
+            archiveArtifacts artifacts: 'reports/**/*.* , allure-results/**/*', fingerprint: true
         }
     }
 }
