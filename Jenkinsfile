@@ -24,21 +24,31 @@ pipeline {
                 rem Create reports folders if they don't exist
                 if not exist reports mkdir reports
                 if not exist reports\\junit mkdir reports\\junit
+                if not exist allure-results mkdir allure-results
 
-                rem Run tests with pytest and produce JUnit XML
+                rem Run tests with pytest and produce JUnit XML + Allure results
                 venv\\Scripts\\python -m pytest tests ^
-                    --junitxml=reports\\junit\\results.xml
+                    --junitxml=reports\\junit\\results.xml ^
+                    --alluredir=allure-results
                 """
             }
         }
 
-        stage('Archive reports') {
+        stage('Archive & Publish reports') {
             steps {
                 // Load test results into Jenkins (needed for graphs + Test Results Analyzer)
                 junit 'reports/junit/*.xml'
 
-                // Keep all report files as artifacts
-                archiveArtifacts artifacts: 'reports/**/*.*', fingerprint: true
+                // Publish Allure report (path must match --alluredir)
+                allure([
+                    includeProperties: false,
+                    jdk: '',
+                    results: [[path: 'allure-results']],
+                    reportBuildPolicy: 'ALWAYS'
+                ])
+
+                // Keep all report files as artifacts (JUnit + Allure)
+                archiveArtifacts artifacts: 'reports/**/*.* , allure-results/**/*', fingerprint: true
             }
         }
     }
