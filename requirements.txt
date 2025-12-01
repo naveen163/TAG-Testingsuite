@@ -5,3 +5,5 @@ pytest-xdist>=3.6
 webdriver-manager>=4.0.2
 html-testRunner>=1.2
 jinja2>=3.0
+pytest
+allure-pytest
