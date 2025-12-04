@@ -21,10 +21,14 @@ pipeline {
         stage('Run Selenium / Pytest suite') {
             steps {
                 bat """
+                rem Clean old reports to avoid stale JUnit XML
+                if exist reports rmdir /S /Q reports
+                if exist allure-results rmdir /S /Q allure-results
+
                 rem Create reports folders if they don't exist
-                if not exist reports mkdir reports
-                if not exist reports\\junit mkdir reports\\junit
-                if not exist allure-results mkdir allure-results
+                mkdir reports
+                mkdir reports\\junit
+                mkdir allure-results
 
                 rem Run tests with pytest and produce JUnit XML + Allure results
                 venv\\Scripts\\python -m pytest tests ^
@@ -36,10 +40,9 @@ pipeline {
     }
 
     post {
-        // This block runs AFTER the stages, even if tests failed
         always {
             // JUnit for Jenkins graphs + Test Results Analyzer
-            junit 'reports/junit/*.xml'
+            junit allowEmptyResults: false, testResults: 'reports/junit/*.xml'
 
             // Allure report (path must match --alluredir above)
             allure([
@@ -49,8 +52,13 @@ pipeline {
                 reportBuildPolicy: 'ALWAYS'
             ])
 
-            // Optional: store raw files as artifacts
-            archiveArtifacts artifacts: 'reports/**/*.* , allure-results/**/*', fingerprint: true
+            // Store raw files as artifacts (fixed pattern + allow empty)
+            archiveArtifacts artifacts: 'reports/**/*.*, allure-results/**/*', fingerprint: true, allowEmptyArchive: true
+
+            // Optional debugging – see what Jenkins thinks at end
+            script {
+                echo "Final build result (inside pipeline): ${currentBuild.result}"
+            }
         }
     }
 }
