@@ -7,7 +7,7 @@ pipeline {
         MYSQL_PORT     = "3306"
         MYSQL_DB       = "jenkins_results"
         MYSQL_USER     = "jenkins_user"
-        MYSQL_PASSWORD = "YourStrongPasswordHere"   // <-- change to your real password
+        MYSQL_PASSWORD = "StrongPassword123!"   // <-- change to your real password
     }
 
     stages {
