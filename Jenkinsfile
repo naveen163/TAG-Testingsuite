@@ -7,7 +7,7 @@ pipeline {
         MYSQL_PORT     = "3306"
         MYSQL_DB       = "jenkins_results"
         MYSQL_USER     = "jenkins_user"
-        MYSQL_PASSWORD = "StrongPassword123!"   // <-- change to your real password
+        MYSQL_PASSWORD = "StrongPassword123!"   // <-- your real password
     }
 
     stages {
@@ -62,7 +62,8 @@ pipeline {
             ])
 
             // Store raw files as artifacts
-            archiveArtifacts artifacts: 'reports/**/*.*, allure-results/**/*', fingerprint: true, allowEmptyArchive: true
+            archiveArtifacts artifacts: 'reports/**/*.*, allure-results/**/*',
+                             fingerprint: true, allowEmptyArchive: true
 
             // Capture final build result and log it
             script {
