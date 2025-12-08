@@ -7,3 +7,5 @@ html-testRunner>=1.2
 jinja2>=3.0
 pytest
 allure-pytest
+mysql-connector-python
+requests
