@@ -93,7 +93,7 @@ def push_to_mysql(summary_json):
             ),
         )
         conn.commit()
-        print("[INFO] ✅ Saved Allure summary to MySQL successfully.")
+        print("[INFO]  Saved Allure summary to MySQL successfully.")
     finally:
         conn.close()
 
