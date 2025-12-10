@@ -30,11 +30,19 @@ def get_allure_summary():
     token = os.getenv("JENKINS_TOKEN")
     auth = (user, token) if user and token else None
 
-    resp = requests.get(allure_url, auth=auth, timeout=30)
-    resp.raise_for_status()
-    summary = resp.json()
-    print("[INFO] Allure summary statistic:", summary.get("statistic"))
-    return summary
+    try:
+        resp = requests.get(allure_url, auth=auth, timeout=30)
+        resp.raise_for_status()
+        summary = resp.json()
+        print("[INFO] Allure summary statistic:", summary.get("statistic"))
+        return summary
+    except requests.exceptions.HTTPError as http_err:
+        print(f"[ERROR] HTTP error occurred: {http_err}")
+        print(f"[ERROR] Response content: {resp.text}")
+        raise
+    except Exception as err:
+        print(f"[ERROR] An error occurred: {err}")
+        raise
 
 def push_to_postgres(summary_json):
     stats = summary_json["statistic"]
