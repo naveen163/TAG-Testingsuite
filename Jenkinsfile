@@ -1,13 +1,16 @@
 pipeline {
     agent any
 
-    // ✅ DB details are defined here and passed to all stages & post
+    // ✅ DB details and Jenkins credentials are defined here
     environment {
         POSTGRES_HOST     = "127.0.0.1"
         POSTGRES_PORT     = "5432"
         POSTGRES_DB       = "QA-Jenkins"
         POSTGRES_USER     = "jenkins_user"
         POSTGRES_PASSWORD = "JenkinsPassword123!"   // <-- change to your real password
+
+        JENKINS_USER      = credentials('jenkins-user')
+        JENKINS_TOKEN     = credentials('jenkins-token')
     }
 
     stages {
