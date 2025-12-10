@@ -62,7 +62,8 @@ pipeline {
             ])
 
             // Store raw files as artifacts
-            archiveArtifacts artifacts: 'reports/**/*.*, allure-results/**/*', fingerprint: true, allowEmptyArchive: true
+            archiveArtifacts artifacts: 'reports/**/*.*, allure-results/**/*',
+                             fingerprint: true, allowEmptyArchive: true
 
             // Capture final build result and log it
             script {

@@ -1,5 +1,5 @@
 import os
-import requests
+import json
 import mysql.connector
 
 
@@ -12,28 +12,28 @@ def get_env(name, default=None, required=True):
 
 def get_allure_summary():
     """
-    Use Jenkins BUILD_URL to build Allure summary URL.
+    Read Allure summary.json from the workspace after Allure has generated the report.
 
-    Example BUILD_URL:
-      http://localhost:8081/job/TAG_Testsuite_Pipeline/35/
-    Summary URL:
-      http://localhost:8081/job/TAG_Testsuite_Pipeline/35/allure/widgets/summary.json
+    From your Jenkins log:
+      Workspace: C:\ProgramData\Jenkins\.jenkins\workspace\TAG_Testsuite_Pipeline
+      Allure report: C:\ProgramData\Jenkins\.jenkins\workspace\TAG_Testsuite_Pipeline\allure-report
+
+    So the summary file is:
+      <WORKSPACE>\allure-report\widgets\summary.json
     """
-    build_url = get_env("BUILD_URL")  # Jenkins sets this automatically
-    if not build_url.endswith("/"):
-        build_url += "/"
 
-    allure_url = build_url + "allure/widgets/summary.json"
-    print(f"[INFO] Fetching Allure summary from: {allure_url}")
+    # Jenkins sets WORKSPACE; use it. Fallback to current dir just in case.
+    workspace = os.getenv("WORKSPACE", os.getcwd())
+    summary_path = os.path.join(workspace, "allure-report", "widgets", "summary.json")
 
-    # If Jenkins has auth, set JENKINS_USER / JENKINS_TOKEN as env vars
-    user = os.getenv("JENKINS_USER")
-    token = os.getenv("JENKINS_TOKEN")
-    auth = (user, token) if user and token else None
+    print(f"[INFO] Reading Allure summary from file: {summary_path}")
 
-    resp = requests.get(allure_url, auth=auth, timeout=30)
-    resp.raise_for_status()
-    summary = resp.json()
+    if not os.path.exists(summary_path):
+        raise FileNotFoundError(f"Allure summary.json not found at: {summary_path}")
+
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
     print("[INFO] Allure summary statistic:", summary.get("statistic"))
     return summary
 
@@ -47,6 +47,7 @@ def push_to_mysql(summary_json):
     broken  = int(stats["broken"])
     skipped = int(stats["skipped"])
 
+    # These come from Jenkins automatically for the current build
     job_name  = get_env("JOB_NAME")
     build_num = int(get_env("BUILD_NUMBER"))
     build_url = get_env("BUILD_URL")
@@ -92,7 +93,7 @@ def push_to_mysql(summary_json):
             ),
         )
         conn.commit()
-        print("[INFO] ✅ Saved Allure summary to MySQL successfully.")
+        print("[INFO]  Saved Allure summary to MySQL successfully.")
     finally:
         conn.close()
 
