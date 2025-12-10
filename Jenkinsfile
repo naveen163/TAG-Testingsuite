@@ -53,7 +53,7 @@ pipeline {
 
     post {
         always {
-            node(label: 'master') {
+            node {
                 // JUnit for Jenkins graphs + Test Results Analyzer
                 junit allowEmptyResults: true, testResults: 'reports/junit/*.xml'
 
