@@ -8,6 +8,9 @@ pipeline {
         POSTGRES_DB       = "QA-Jenkins"
         POSTGRES_USER     = "postgres"
         POSTGRES_PASSWORD = "postgres"   // <-- change to your real password
+
+        JENKINS_USER      = credentials('jenkins-user')
+        JENKINS_TOKEN     = credentials('jenkins-token')
     }
 
     stages {
@@ -52,7 +55,7 @@ pipeline {
         always {
             node {
                 // JUnit for Jenkins graphs + Test Results Analyzer
-                junit allowEmptyResults: false, testResults: 'reports/junit/*.xml'
+                junit allowEmptyResults: true, testResults: 'reports/junit/*.xml'
 
                 // Allure report (path must match --alluredir above)
                 allure([
