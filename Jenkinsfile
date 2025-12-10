@@ -3,11 +3,11 @@ pipeline {
 
     // ✅ DB details are defined here and passed to all stages & post
     environment {
-        MYSQL_HOST     = "127.0.0.1"
-        MYSQL_PORT     = "3306"
-        MYSQL_DB       = "jenkins_results"
-        MYSQL_USER     = "jenkins_user"
-        MYSQL_PASSWORD = "YourStrongPasswordHere"   // <-- change to your real password
+        POSTGRES_HOST     = "127.0.0.1"
+        POSTGRES_PORT     = "5432"
+        POSTGRES_DB       = "QA-Jenkins"
+        POSTGRES_USER     = "jenkins_user"
+        POSTGRES_PASSWORD = "JenkinsPassword123!"   // <-- change to your real password
     }
 
     stages {
@@ -71,10 +71,10 @@ pipeline {
                 env.BUILD_STATUS = currentBuild.result ?: 'UNKNOWN'
             }
 
-            // ✅ Call Python script to push Allure summary into MySQL
+            // ✅ Call Python script to push Allure summary into PostgreSQL
             bat """
             call venv\\Scripts\\activate
-            python tools\\push_allure_to_mysql.py
+            python tools\\push_allure_to_postgres.py
             """
         }
     }
