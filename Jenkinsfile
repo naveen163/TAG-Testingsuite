@@ -1,26 +1,24 @@
 pipeline {
-    agent any
-
-    // ✅ DB details and Jenkins credentials are defined here
-    environment {
-        POSTGRES_HOST     = "localhost"
-        POSTGRES_PORT     = "5432"
-        POSTGRES_DB       = "QA-Jenkins"
-        POSTGRES_USER     = "postgres"
-        POSTGRES_PASSWORD = "postgres"   // <-- change to your real password
-
-        JENKINS_USER      = credentials('jenkins-user')
-        JENKINS_TOKEN     = credentials('jenkins-token')
-    }
+    agent none
 
     stages {
         stage('Checkout') {
+            agent {
+                node {
+                    label 'controller' // Specify the label for the Jenkins node
+                }
+            }
             steps {
                 checkout scm
             }
         }
 
         stage('Set up Python env') {
+            agent {
+                node {
+                    label 'controller' // Specify the label for the Jenkins node
+                }
+            }
             steps {
                 bat """
                 "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python311\\python.exe" -m venv venv
@@ -31,6 +29,11 @@ pipeline {
         }
 
         stage('Run Selenium / Pytest suite') {
+            agent {
+                node {
+                    label 'controller' // Specify the label for the Jenkins node
+                }
+            }
             steps {
                 bat """
                 rem Clean old reports to avoid stale JUnit XML
@@ -53,7 +56,7 @@ pipeline {
 
     post {
         always {
-            node {
+            node(label: 'controller') {
                 // JUnit for Jenkins graphs + Test Results Analyzer
                 junit allowEmptyResults: true, testResults: 'reports/junit/*.xml'
 
